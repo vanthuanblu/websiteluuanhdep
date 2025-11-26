@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thư Viện Ảnh Kỷ Niệm</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #667eea 0%,
+          #764ba2 50%,
+          #f093fb 100%
+        );
+        min-height: 100vh;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Animated Background */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+            circle at 20% 50%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          );
+        animation: bgFloat 20s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @keyframes bgFloat {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(50px, 50px);
+        }
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+        animation: fadeInDown 1s ease;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header h1 {
+        font-size: 3.5rem;
+        color: white;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        margin-bottom: 10px;
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+        }
+        to {
+          text-shadow: 0 4px 40px rgba(255, 255, 255, 0.6);
+        }
+      }
+
+      .header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2rem;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        animation: fadeInUp 1s ease 0.3s both;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .btn {
+        padding: 15px 35px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        color: white;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .btn:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-upload {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-cutin {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+      }
+
+      .btn-folder {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      /* Folder Section */
+      .folder-section {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        animation: fadeInUp 1s ease 0.5s both;
+      }
+
+      .folder-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .folder-tab {
+        padding: 12px 25px;
+        background: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .folder-tab:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .folder-tab.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        transform: scale(1.05);
+      }
+
+      .folder-tab .count {
+        background: rgba(255, 255, 255, 0.3);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        margin-left: 8px;
+      }
+
+      .add-folder {
+        padding: 12px 25px;
+        background: linear-gradient(135deg, #a8edea, #fed6e3);
+        border: 2px dashed #667eea;
+        border-radius: 15px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .add-folder:hover {
+        background: linear-gradient(135deg, #fed6e3, #a8edea);
+        transform: scale(1.05);
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .photo-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        animation: fadeInScale 0.6s ease both;
+        position: relative;
+      }
+
+      .photo-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.3),
+          rgba(118, 75, 162, 0.3)
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1;
+      }
+
+      .photo-card:hover::before {
+        opacity: 1;
+      }
+
+      @keyframes fadeInScale {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .photo-card:hover {
+        transform: translateY(-10px) rotate(2deg);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+      }
+
+      .photo-card img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+      }
+
+      .photo-card:hover img {
+        transform: scale(1.1);
+      }
+
+      .photo-info {
+        padding: 15px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .photo-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .photo-date {
+        color: #999;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .photo-folder-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        margin-top: 8px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: white;
+        animation: fadeIn 1s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .empty-state svg {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 1000;
+        padding: 20px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 25px;
+        max-width: 900px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        animation: modalSlideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          opacity: 0;
+          transform: scale(0.5) rotate(-10deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+
+      .modal-image {
+        width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+        background: #000;
+      }
+
+      .modal-info {
+        padding: 25px;
+      }
+
+      .modal-info input,
+      .modal-info textarea,
+      .modal-info select {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+      }
+
+      .modal-info input:focus,
+      .modal-info textarea:focus,
+      .modal-info select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .modal-info textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn-save {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        flex: 1;
+      }
+
+      .btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+      }
+
+      .btn-close {
+        background: #e5e7eb;
+        color: #333;
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.3s ease;
+      }
+
+      .close-modal:hover {
+        background: white;
+        transform: rotate(90deg);
+      }
+
+      /* Cut-in Overlay */
+      .cutin-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cutin-overlay.active {
+        display: flex;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .cutin-content {
+        position: relative;
+        max-width: 90%;
+        max-height: 90vh;
+      }
+
+      .cutin-image {
+        max-width: 100%;
+        max-height: 80vh;
+        border-radius: 25px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7);
+        animation: cutinSlide 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.5));
+      }
+
+      @keyframes cutinSlide {
+        0% {
+          transform: translateX(120%) rotate(20deg) scale(0.5);
+          opacity: 0;
+        }
+        60% {
+          transform: translateX(-10%) rotate(-5deg) scale(1.05);
+        }
+        100% {
+          transform: translateX(0) rotate(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .cutin-info {
+        position: absolute;
+        bottom: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0.9)
+        );
+        padding: 20px 40px;
+        border-radius: 20px;
+        text-align: center;
+        animation: slideUp 0.8s ease 0.5s both;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateX(-50%) translateY(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(-50%) translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .cutin-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+      }
+
+      .cutin-date {
+        color: #666;
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 2rem;
+        }
+
+        .gallery {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 15px;
+        }
+
+        .modal-buttons {
+          flex-direction: column;
+        }
+
+        .controls {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>✨ Thư Viện Ảnh Kỷ Niệm ✨</h1>
+        <p>💖 Lưu giữ những khoảnh khắc đẹp nhất của bạn</p>
+      </div>
+
+      <div class="controls">
+        <button
+          class="btn btn-upload"
+          onclick="document.getElementById('fileInput').click()"
+        >
+          📸 Thêm Ảnh Mới
+        </button>
+        <button class="btn btn-cutin" onclick="showRandomCutin()">
+          🎲 Ảnh Ngẫu Nhiên
+        </button>
+        <button class="btn btn-folder" onclick="showFolderModal()">
+          📁 Tạo Thư Mục
+        </button>
+        <input type="file" id="fileInput" multiple accept="image/*" />
+      </div>
+
+      <div class="folder-section">
+        <div class="folder-tabs" id="folderTabs">
+          <button class="folder-tab active" onclick="selectFolder('all')">
+            🌟 Tất Cả <span class="count" id="countAll">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery" id="gallery"></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">×</button>
+        <img class="modal-image" id="modalImage" src="" alt="" />
+        <div class="modal-info">
+          <input type="text" id="modalTitle" placeholder="📝 Tiêu đề ảnh..." />
+          <input type="date" id="modalDate" />
+          <select id="modalFolder">
+            <option value="">📁 Chọn thư mục...</option>
+          </select>
+          <textarea
+            id="modalDescription"
+            placeholder="💭 Mô tả, ghi chú về bức ảnh này..."
+          ></textarea>
+          <div class="modal-buttons">
+            <button class="btn btn-save" onclick="savePhotoInfo()">
+              💾 Lưu
+            </button>
+            <button class="btn btn-delete" onclick="deletePhoto()">
+              🗑️ Xóa
+            </button>
+            <button class="btn btn-close" onclick="closeModal()">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cut-in Overlay -->
+    <div class="cutin-overlay" id="cutinOverlay" onclick="closeCutin()">
+      <div class="cutin-content">
+        <img class="cutin-image" id="cutinImage" src="" alt="" />
+        <div class="cutin-info">
+          <div class="cutin-title" id="cutinTitle"></div>
+          <div class="cutin-date" id="cutinDate"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let photos = [];
+      let folders = [];
+      let currentFolder = "all";
+      let currentPhotoId = null;
+
+      // Load data from localStorage
+      function loadData() {
+        const savedPhotos = localStorage.getItem("memoryPhotos");
+        const savedFolders = localStorage.getItem("memoryFolders");
+
+        if (savedPhotos) photos = JSON.parse(savedPhotos);
+        if (savedFolders) folders = JSON.parse(savedFolders);
+
+        renderFolderTabs();
+        renderGallery();
+        updateFolderSelect();
+      }
+
+      // Save data to localStorage
+      function saveData() {
+        localStorage.setItem("memoryPhotos", JSON.stringify(photos));
+        localStorage.setItem("memoryFolders", JSON.stringify(folders));
+      }
+
+      // Handle file upload
+      document
+        .getElementById("fileInput")
+        .addEventListener("change", function (e) {
+          const files = Array.from(e.target.files);
+
+          files.forEach((file) => {
+            if (file.type.startsWith("image/")) {
+              const reader = new FileReader();
+              reader.onload = function (event) {
+                const photo = {
+                  id: Date.now() + Math.random(),
+                  src: event.target.result,
+                  title: file.name.replace(/\.[^/.]+$/, ""),
+                  description: "",
+                  date: new Date().toISOString().split("T")[0],
+                  folder: currentFolder === "all" ? "" : currentFolder,
+                };
+                photos.unshift(photo);
+                saveData();
+                renderGallery();
+                renderFolderTabs();
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+
+          e.target.value = "";
+        });
+
+      // Render folder tabs
+      function renderFolderTabs() {
+        const tabsContainer = document.getElementById("folderTabs");
+        const allCount = photos.length;
+
+        let html = `
+                <button class="folder-tab ${
+                  currentFolder === "all" ? "active" : ""
+                }" onclick="selectFolder('all')">
+                    🌟 Tất Cả <span class="count">${allCount}</span>
+                </button>
+            `;
+
+        folders.forEach((folder) => {
+          const count = photos.filter((p) => p.folder === folder).length;
+          html += `
+                    <button class="folder-tab ${
+                      currentFolder === folder ? "active" : ""
+                    }" onclick="selectFolder('${folder}')">
+                        📁 ${folder} <span class="count">${count}</span>
+                    </button>
+                `;
+        });
+
+        html +=
+          '<button class="add-folder" onclick="showFolderModal()">➕ Thêm</button>';
+
+        tabsContainer.innerHTML = html;
+      }
+
+      // Select folder
+      function selectFolder(folder) {
+        currentFolder = folder;
+        renderFolderTabs();
+        renderGallery();
+      }
+
+      // Show folder modal
+      function showFolderModal() {
+        const folderName = prompt("📁 Nhập tên thư mục mới:");
+        if (folderName && folderName.trim()) {
+          const name = folderName.trim();
+          if (!folders.includes(name)) {
+            folders.push(name);
+            saveData();
+            renderFolderTabs();
+            updateFolderSelect();
+          } else {
+            alert("Thư mục này đã tồn tại!");
+          }
+        }
+      }
+
+      // Update folder select in modal
+      function updateFolderSelect() {
+        const select = document.getElementById("modalFolder");
+        select.innerHTML = '<option value="">📁 Chọn thư mục...</option>';
+        folders.forEach((folder) => {
+          select.innerHTML += `<option value="${folder}">${folder}</option>`;
+        });
+      }
+
+      // Render gallery
+      function renderGallery() {
+        const gallery = document.getElementById("gallery");
+        const filteredPhotos =
+          currentFolder === "all"
+            ? photos
+            : photos.filter((p) => p.folder === currentFolder);
+
+        if (filteredPhotos.length === 0) {
+          gallery.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="white" viewBox="0 0 24 24">
+                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                        </svg>
+                        <h2>Chưa có ảnh nào</h2>
+                        <p>Hãy thêm ảnh đầu tiên của bạn!</p>
+                    </div>
+                `;
+          return;
+        }
+
+        gallery.innerHTML = filteredPhotos
+          .map(
+            (photo, index) => `
+                <div class="photo-card" onclick="openModal(${
+                  photo.id
+                })" style="animation-delay: ${index * 0.05}s">
+                    <img src="${photo.src}" alt="${photo.title || "Memory"}">
+                    <div class="photo-info">
+                        <div class="photo-title">${
+                          photo.title || "Chưa có tiêu đề"
+                        }</div>
+                        <div class="photo-date">📅 ${formatDate(
+                          photo.date
+                        )}</div>
+                        ${
+                          photo.folder
+                            ? `<div class="photo-folder-badge">📁 ${photo.folder}</div>`
+                            : ""
+                        }
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString("vi-VN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+      }
+
+      // Open modal
+      function openModal(photoId) {
+        const photo = photos.find((p) => p.id === photoId);
+        if (!photo) return;
+
+        currentPhotoId = photoId;
+        document.getElementById("modalImage").src = photo.src;
+        document.getElementById("modalTitle").value = photo.title || "";
+        document.getElementById("modalDate").value = photo.date || "";
+        document.getElementById("modalFolder").value = photo.folder || "";
+        document.getElementById("modalDescription").value =
+          photo.description || "";
+        document.getElementById("modal").classList.add("active");
+      }
+
+      // Close modal
+      function closeModal() {
+        document.getElementById("modal").classList.remove("active");
+        currentPhotoId = null;
+      }
+
+      // Save photo info
+      function savePhotoInfo() {
+        if (!currentPhotoId) return;
+
+        const photo = photos.find((p) => p.id === currentPhotoId);
+        if (!photo) return;
+
+        photo.title = document.getElementById("modalTitle").value;
+        photo.date = document.getElementById("modalDate").value;
+        photo.folder = document.getElementById("modalFolder").value;
+        photo.description = document.getElementById("modalDescription").value;
+
+        saveData();
+        renderGallery();
+        renderFolderTabs();
+        closeModal();
+      }
+
+      // Delete photo
+      function deletePhoto() {
+        if (!currentPhotoId) return;
+
+        if (confirm("🗑️ Bạn có chắc muốn xóa ảnh này?")) {
+          photos = photos.filter((p) => p.id !== currentPhotoId);
+          saveData();
+          renderGallery();
+          renderFolderTabs();
+          closeModal();
+        }
+      }
+
+      // Show random cut-in
+      function showRandomCutin() {
+        const filteredPhotos =
+          currentFolder === "all"
+            ? photos
+            : photos.filter((p) => p.folder === currentFolder);
+
+        if (filteredPhotos.length === 0) {
+          alert("⚠️ Chưa có ảnh nào! Hãy thêm ảnh trước.");
+          return;
+        }
+
+        const randomPhoto =
+          filteredPhotos[Math.floor(Math.random() * filteredPhotos.length)];
+
+        document.getElementById("cutinImage").src = randomPhoto.src;
+        document.getElementById("cutinTitle").textContent =
+          randomPhoto.title || "✨ Kỷ niệm đẹp";
+        document.getElementById("cutinDate").textContent =
+          "📅 " + formatDate(randomPhoto.date);
+        document.getElementById("cutinOverlay").classList.add("active");
+
+        setTimeout(() => {
+          closeCutin();
+        }, 6000);
+      }
+
+      // Close cut-in
+      function closeCutin() {
+        document.getElementById("cutinOverlay").classList.remove("active");
+      }
+
+      // Close modal when clicking outside
+      document.getElementById("modal").addEventListener("click", function (e) {
+        if (e.target === this) {
+          closeModal();
+        }
+      });
+
+      // Initialize
+      loadData();
+    </script>
+  </body>
+</html>
